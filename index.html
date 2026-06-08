@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesticulador 3D: Búho, Gato y Perro</title>
+    
+    <!-- Link to our clean, premium design stylesheet -->
+    <link rel="stylesheet" href="index.css">
+    
+    <!-- Three.js and dependencies (GLTFLoader and OrbitControls) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>Simulador de Gestos Animales 3D</h1>
+        <p>Modelos interactivos con gesticulación facial, parpadeo constante y respuestas personalizadas</p>
+        <p style="color: #10b981; font-weight: bold; font-size: 0.95rem; margin-top: 8px; text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);">[CÓDIGO CARGADO: VERSIÓN 3 - MORPHS Y ROTACIÓN ARREGLADOS]</p>
+    </header>
+
+    <div class="app-container">
+        <div class="cards-grid">
+            
+            <!-- Columna 1: Búho -->
+            <div class="animal-card card-buho" id="card-buho">
+                <div class="card-header">
+                    <div>
+                        <h2>Búho Místico</h2>
+                        <div id="debug-buho" style="font-size: 10px; color: var(--text-secondary); margin-top: 4px; font-family: monospace;">[Iniciando...]</div>
+                    </div>
+                    <span class="status-indicator" id="status-buho">
+                        <span class="dot"></span> <span>Cargando</span>
+                    </span>
+                </div>
+                <div class="canvas-container" id="container-buho">
+                    <div class="loading-overlay" id="loading-buho">
+                        <div class="spinner"></div>
+                        <span>Cargando Búho 3D...</span>
+                    </div>
+                    <canvas id="canvas-buho"></canvas>
+                </div>
+                <div class="chat-display" id="chat-buho">
+                    <div class="message system">Hola, soy el Búho Místico. Escríbeme abajo para descifrar los misterios de la noche...</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="input-buho" placeholder="Hazle una pregunta al Búho..." autocomplete="off">
+                    <button id="send-buho" class="btn-send" title="Enviar mensaje">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna 2: Gato -->
+            <div class="animal-card card-gato" id="card-gato">
+                <div class="card-header">
+                    <div>
+                        <h2>Gato Guardián</h2>
+                        <div id="debug-gato" style="font-size: 10px; color: var(--text-secondary); margin-top: 4px; font-family: monospace;">[Iniciando...]</div>
+                    </div>
+                    <span class="status-indicator" id="status-gato">
+                        <span class="dot"></span> <span>Cargando</span>
+                    </span>
+                </div>
+                <div class="canvas-container" id="container-gato">
+                    <div class="loading-overlay" id="loading-gato">
+                        <div class="spinner"></div>
+                        <span>Cargando Gato 3D...</span>
+                    </div>
+                    <canvas id="canvas-gato"></canvas>
+                </div>
+                <div class="chat-display" id="chat-gato">
+                    <div class="message system">Miau... ¿Por qué interrumpes mi siesta diaria, humano? Escríbeme si te atreves...</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="input-gato" placeholder="Háblale al Gato..." autocomplete="off">
+                    <button id="send-gato" class="btn-send" title="Enviar mensaje">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna 3: Perro -->
+            <div class="animal-card card-perro" id="card-perro">
+                <div class="card-header">
+                    <div>
+                        <h2>Perro Fiel</h2>
+                        <div id="debug-perro" style="font-size: 10px; color: var(--text-secondary); margin-top: 4px; font-family: monospace;">[Iniciando...]</div>
+                    </div>
+                    <span class="status-indicator" id="status-perro">
+                        <span class="dot"></span> <span>Cargando</span>
+                    </span>
+                </div>
+                <div class="canvas-container" id="container-perro">
+                    <div class="loading-overlay" id="loading-perro">
+                        <div class="spinner"></div>
+                        <span>Cargando Perro 3D...</span>
+                    </div>
+                    <canvas id="canvas-perro"></canvas>
+                </div>
+                <div class="chat-display" id="chat-perro">
+                    <div class="message system">¡GUAU! ¡Hola, amigo! ¡Qué alegría verte por aquí! ¡Escríbeme rápido para ir a jugar!</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="input-perro" placeholder="Dile algo al Perro..." autocomplete="off">
+                    <button id="send-perro" class="btn-send" title="Enviar mensaje">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Coordenadas globales del mouse para el seguimiento de mirada
+        const globalMouse = { x: 0, y: 0 };
+        
+        // Usamos la fase de captura (true) y escuchamos pointermove para que OrbitControls no silencie los eventos de arrastre
+        const updateMouseCoordinates = (event) => {
+            globalMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            globalMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        };
+        window.addEventListener('mousemove', updateMouseCoordinates, true);
+        window.addEventListener('pointermove', updateMouseCoordinates, true);
+
+        // Clase principal para encapsular el visor 3D, controles, parpadeo y habla de cada animal
+        class AnimalViewer {
+            constructor(config) {
+                this.name = config.name;
+                this.modelPath = config.modelPath;
+                this.canvas = document.getElementById(config.canvasId);
+                this.container = document.getElementById(config.containerId);
+                this.statusElement = document.getElementById(config.statusId);
+                this.chatDisplay = document.getElementById(config.chatId);
+                this.inputElement = document.getElementById(config.inputId);
+                this.sendButton = document.getElementById(config.sendId);
+                this.loadingOverlay = document.getElementById(config.loadingId);
+                
+                this.colorTheme = config.colorTheme;
+                this.responses = config.responses;
+                this.baseRotation = config.baseRotation || { x: 0, y: 0, z: 0 };
+
+                // Propiedades de Three.js
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.pivotGroup = null;
+                this.model = null;
+                this.morphMeshes = []; // Almacenará las referencias a todas las mallas con morph targets
+
+                // Estados de animación
+                this.bocaValue = 0;
+                this.ojoValue = 0;
+                this.isSpeaking = false;
+
+                // Lógica de parpadeo (Máquina de estados)
+                // Estados: 'open', 'closing', 'closed', 'opening'
+                this.blinkState = 'open';
+                this.blinkTimer = 0;
+                this.nextBlinkDelay = Math.random() * 4.0 + 2.0; // 2 a 6 segundos (convertido a segundos)
+
+                this.initThree();
+                this.loadModel();
+                this.setupEvents();
+            }
+
+            // Inicializar Three.js
+            initThree() {
+                const width = this.container.clientWidth;
+                const height = this.container.clientHeight;
+
+                this.scene = new THREE.Scene();
+
+                // Cámara perspectiva
+                this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+                this.camera.position.set(0, 0, 3.2);
+
+                // Renderizador con transparencia para ver el fondo glassmorphic
+                this.renderer = new THREE.WebGLRenderer({
+                    canvas: this.canvas,
+                    antialias: true,
+                    alpha: true
+                });
+                this.renderer.setSize(width, height);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+
+                // Controles orbitales restringidos para evitar perder de vista el rostro
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.enablePan = false;
+                this.controls.minDistance = 1.8;
+                this.controls.maxDistance = 4.5;
+                this.controls.target.set(0, 0, 0);
+
+                // Iluminación ambiental potente
+                const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
+                this.scene.add(ambientLight);
+
+                // Luz direccional frontal
+                const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.8);
+                dirLight1.position.set(1.5, 2.5, 3);
+                this.scene.add(dirLight1);
+
+                // Luz direccional trasera de relleno
+                const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.6);
+                dirLight2.position.set(-1.5, -1, -2);
+                this.scene.add(dirLight2);
+
+                // Luz de punto (Point Light) del color del personaje desde abajo para darle un toque premium
+                const themeLight = new THREE.PointLight(this.colorTheme, 1.5, 6);
+                themeLight.position.set(0, -1.8, 1);
+                this.scene.add(themeLight);
+
+                // Grupo contenedor unificado para rotación/mirada
+                this.pivotGroup = new THREE.Group();
+                this.scene.add(this.pivotGroup);
+            }
+
+            // Cargar el modelo 3D en formato GLB
+            loadModel() {
+                const loader = new THREE.GLTFLoader();
+                
+                loader.load(this.modelPath, (gltf) => {
+                    this.model = gltf.scene;
+
+                    // Añadir el modelo al grupo pivote
+                    this.pivotGroup.add(this.model);
+
+                    // Centrado y escalado automático inteligente
+                    const box = new THREE.Box3().setFromObject(this.model);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+
+                    // Centrar modelo localmente en el grupo pivote
+                    this.model.position.sub(center);
+
+                    // Escalar para que el tamaño máximo sea de 1.8 unidades en pantalla
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scaleFactor = 1.8 / maxDim;
+                    this.model.scale.setScalar(scaleFactor);
+
+                    // Buscar la malla que es el modelo final real (llamado 'original')
+                    // Ocultamos las mallas de copia/fantasma (como 'copia' o 'tripo_node') que duplican y tapan la boca/ojos
+                    this.morphMeshes = [];
+                    this.model.traverse((node) => {
+                        if (node.isMesh) {
+                            const nodeName = node.name.toLowerCase();
+                            // El objeto que tiene las shape keys válidas se llama 'original'
+                            const isOriginal = nodeName === 'original' || nodeName.includes('original');
+                            
+                            if (isOriginal) {
+                                node.visible = true;
+                                if (node.morphTargetDictionary) {
+                                    const dict = node.morphTargetDictionary;
+                                    let bocaIdx = -1;
+                                    let ojoIdx = -1;
+                                    for (const key in dict) {
+                                        if (key.toLowerCase() === 'boca') {
+                                            bocaIdx = dict[key];
+                                        }
+                                        if (key.toLowerCase() === 'ojo') {
+                                            ojoIdx = dict[key];
+                                        }
+                                    }
+                                    this.morphMeshes.push({
+                                        mesh: node,
+                                        bocaIndex: bocaIdx,
+                                        ojoIndex: ojoIdx
+                                    });
+                                    console.log(`[${this.name}] Malla 'original' mapeada: "${node.name}" | Boca Index: ${bocaIdx} | Ojo Index: ${ojoIdx}`);
+                                }
+                            } else {
+                                // Ocultamos la malla duplicada que crea el efecto fantasma
+                                node.visible = false;
+                                console.log(`[${this.name}] Ocultando malla duplicada/fantasma: "${node.name}"`);
+                            }
+                        }
+                    });
+                    
+                    if (this.morphMeshes.length === 0) {
+                        console.warn(`[${this.name}] ADVERTENCIA: No se encontró ninguna malla con morph targets.`);
+                    }
+
+                    // Aplicar la rotación base si existe
+                    if (this.baseRotation) {
+                        this.model.rotation.set(this.baseRotation.x, this.baseRotation.y, this.baseRotation.z);
+                    }
+
+                    // Ocultar la pantalla de carga e iniciar el estado de parpadeo activo
+                    this.loadingOverlay.style.opacity = 0;
+                    setTimeout(() => {
+                        this.loadingOverlay.style.display = 'none';
+                    }, 500);
+
+                    this.setStatus('blinking');
+                    this.controls.update();
+                }, undefined, (error) => {
+                    console.error(`[${this.name}] Error al cargar el modelo:`, error);
+                    const textSpan = this.loadingOverlay.querySelector('span');
+                    if (textSpan) textSpan.innerText = "Error al cargar archivo .glb";
+                });
+            }
+
+            // Cambiar visualmente el estado del indicador
+            setStatus(status) {
+                this.statusElement.className = 'status-indicator';
+                const label = this.statusElement.querySelector('span:not(.dot)');
+                
+                if (status === 'blinking') {
+                    this.statusElement.classList.add('blinking');
+                    label.innerText = 'Parpadeando';
+                } else if (status === 'typing') {
+                    this.statusElement.classList.add('typing');
+                    label.innerText = 'Pensando...';
+                } else if (status === 'speaking') {
+                    this.statusElement.classList.add('speaking');
+                    label.innerText = 'Hablando...';
+                }
+            }
+
+            // Configurar eventos de interacción
+            setupEvents() {
+                // Enviar mensaje al hacer clic en el botón
+                this.sendButton.addEventListener('click', () => this.handleSendMessage());
+
+                // Enviar mensaje al pulsar Enter en el input
+                this.inputElement.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        this.handleSendMessage();
+                    }
+                });
+            }
+
+            // Manejar el envío de mensajes del usuario
+            handleSendMessage() {
+                const text = this.inputElement.value.trim();
+                if (!text || this.isSpeaking) return;
+
+                // Limpiar input
+                this.inputElement.value = '';
+
+                // Agregar burbuja de usuario al chat
+                this.addChatMessage(text, 'user');
+
+                // Cambiar estado a pensando
+                this.setStatus('typing');
+                this.addTypingIndicator();
+
+                // Simular retraso de pensamiento/escritura (800ms - 1500ms)
+                const delay = 800 + Math.random() * 700;
+                setTimeout(() => {
+                    this.removeTypingIndicator();
+                    const response = this.getRandomResponse();
+                    this.simulateSpeaking(response);
+                }, delay);
+            }
+
+            // Agregar un mensaje al panel de chat
+            addChatMessage(text, sender) {
+                const msgElement = document.createElement('div');
+                msgElement.classList.add('message', sender);
+                msgElement.innerText = text;
+                this.chatDisplay.appendChild(msgElement);
+                this.chatDisplay.scrollTop = this.chatDisplay.scrollHeight;
+                return msgElement;
+            }
+
+            // Agregar burbuja de "pensando" (...)
+            addTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.classList.add('message', 'bot');
+                indicator.id = `typing-indicator-${this.name}`;
+                indicator.innerHTML = `
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                `;
+                this.chatDisplay.appendChild(indicator);
+                this.chatDisplay.scrollTop = this.chatDisplay.scrollHeight;
+            }
+
+            // Quitar burbuja de "pensando"
+            removeTypingIndicator() {
+                const indicator = document.getElementById(`typing-indicator-${this.name}`);
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            // Obtener respuesta aleatoria del personaje
+            getRandomResponse() {
+                const index = Math.floor(Math.random() * this.responses.length);
+                return this.responses[index];
+            }
+
+            // Simular respuesta con habla de boca y typewriter
+            simulateSpeaking(text) {
+                this.setStatus('speaking');
+                const botBubble = this.addChatMessage('', 'bot');
+                
+                let currentIdx = 0;
+                this.isSpeaking = true;
+
+                // Escribir letra por letra sincronizado con el habla de la boca
+                const textInterval = setInterval(() => {
+                    if (currentIdx < text.length) {
+                        botBubble.innerText += text[currentIdx];
+                        currentIdx++;
+                        this.chatDisplay.scrollTop = this.chatDisplay.scrollHeight;
+                    } else {
+                        clearInterval(textInterval);
+                        this.isSpeaking = false;
+                        this.setStatus('blinking');
+                    }
+                }, 40); // 40ms por letra
+            }
+
+            // Método de actualización llamado en el bucle principal de renderizado
+            update(deltaTime) {
+                // Actualizar debug en la tarjeta
+                const debugEl = document.getElementById(`debug-${this.name.toLowerCase()}`);
+                if (debugEl) {
+                    debugEl.innerText = `Valores Shape Key - Ojo: ${this.ojoValue.toFixed(2)} | Boca: ${this.bocaValue.toFixed(2)}`;
+                }
+
+                // 1. Suavizar controles orbitales
+                if (this.controls) {
+                    this.controls.update();
+                }
+
+                // 2. Movimiento de parpadeo (Shape key 'ojo')
+                this.updateBlinking(deltaTime);
+
+                // 3. Movimiento de gesticulación al hablar (Shape key 'boca')
+                this.updateSpeaking(deltaTime);
+
+                // 4. Orientación de mirada al mouse (Rotación de grupo pivote)
+                this.updateMouseFollow(deltaTime);
+
+                // 5. Animación sutil de respiración o flotación flotante (Idle animation)
+                this.updateIdleAnimation(deltaTime);
+
+                // 6. Renderizar escena
+                if (this.renderer && this.scene && this.camera) {
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+
+            // Máquina de estados independiente para el parpadeo de ojos
+            updateBlinking(deltaTime) {
+                this.blinkTimer += deltaTime;
+
+                if (this.blinkState === 'open') {
+                    this.ojoValue = 0;
+                    if (this.blinkTimer >= this.nextBlinkDelay) {
+                        this.blinkState = 'closing';
+                        this.blinkTimer = 0;
+                    }
+                } else if (this.blinkState === 'closing') {
+                    const duration = 0.12; // 120ms para cerrar (más visible y suave)
+                    let progress = this.blinkTimer / duration;
+                    if (progress >= 1) {
+                        progress = 1;
+                        this.blinkState = 'closed';
+                        this.blinkTimer = 0;
+                    }
+                    this.ojoValue = progress; // Va de 0 a 1 (cerrado)
+                } else if (this.blinkState === 'closed') {
+                    const duration = 0.08; // 80ms permaneciendo cerrado
+                    this.ojoValue = 1;
+                    if (this.blinkTimer >= duration) {
+                        this.blinkState = 'opening';
+                        this.blinkTimer = 0;
+                    }
+                } else if (this.blinkState === 'opening') {
+                    const duration = 0.15; // 150ms para abrirse completamente
+                    let progress = this.blinkTimer / duration;
+                    if (progress >= 1) {
+                        progress = 1;
+                        this.blinkState = 'open';
+                        this.blinkTimer = 0;
+                        this.nextBlinkDelay = Math.random() * 3.0 + 1.5; // Parpadeo cada 1.5 a 4.5s (convertido a segundos)
+                    }
+                    this.ojoValue = 1 - progress; // Va de 1 a 0 (abierto)
+                }
+
+                // Aplicar la influencia al Morph Target del ojo en todas las mallas donde corresponda
+                if (this.morphMeshes) {
+                    this.morphMeshes.forEach(item => {
+                        if (item.ojoIndex !== -1) {
+                            item.mesh.morphTargetInfluences[item.ojoIndex] = this.ojoValue;
+                        }
+                    });
+                }
+            }
+
+            // Animación de boca mientras habla
+            updateSpeaking(deltaTime) {
+                if (this.isSpeaking) {
+                    // Combinación de osciladores rápidos y lentos para simular habla natural orgánica
+                    const time = performance.now() * 0.016;
+                    let wave = Math.sin(time) * 0.45 + Math.sin(time * 2.5) * 0.3 + Math.sin(time * 0.6) * 0.15;
+                    
+                    // Añadir un componente aleatorio / ruido para gesticulación asimétrica
+                    let randomNoise = (Math.random() - 0.5) * 0.2;
+                    let calculatedBoca = Math.abs(wave) + randomNoise;
+
+                    // Clampar límites para evitar muecas extremas
+                    this.bocaValue = Math.min(0.9, Math.max(0.08, calculatedBoca));
+                } else {
+                    // Cerrar la boca suavemente al terminar de hablar
+                    if (this.bocaValue > 0) {
+                        this.bocaValue = Math.max(0.0, this.bocaValue - deltaTime * 6.0);
+                    }
+                }
+
+                // Aplicar la influencia al Morph Target de la boca en todas las mallas donde corresponda
+                if (this.morphMeshes) {
+                    this.morphMeshes.forEach(item => {
+                        if (item.bocaIndex !== -1) {
+                            item.mesh.morphTargetInfluences[item.bocaIndex] = this.bocaValue;
+                        }
+                    });
+                }
+            }
+
+            // Movimiento de la cabeza siguiendo al cursor de manera responsiva y con mayor rango
+            updateMouseFollow(deltaTime) {
+                if (this.pivotGroup) {
+                    // Ángulo de inclinación horizontal y vertical aumentado a ~30 grados
+                    const targetRotY = globalMouse.x * 0.55; // Giro horizontal (yaw)
+                    const targetRotX = -globalMouse.y * 0.38; // Giro vertical (pitch)
+
+                    // Interpolación suave (Lerp) para giros fluidos cinematográficos
+                    this.pivotGroup.rotation.y += (targetRotY - this.pivotGroup.rotation.y) * 0.12;
+                    this.pivotGroup.rotation.x += (targetRotX - this.pivotGroup.rotation.x) * 0.12;
+                }
+            }
+
+            // Movimiento de balanceo flotante suave
+            updateIdleAnimation(deltaTime) {
+                if (this.model) {
+                    const time = performance.now() * 0.0016;
+                    // Movimiento vertical flotante suave (onda senoidal)
+                    this.model.position.y = Math.sin(time) * 0.035;
+                    // Pequeño bamboleo sutil en el eje Z
+                    this.model.rotation.z = Math.cos(time * 0.8) * 0.012;
+                }
+            }
+
+            // Reajustar dimensiones de la cámara y renderizador
+            resize() {
+                const width = this.container.clientWidth;
+                const height = this.container.clientHeight;
+                if (this.camera && this.renderer) {
+                    this.camera.aspect = width / height;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(width, height);
+                }
+            }
+        }
+
+        // --- DEFINICIÓN DE RESPUESTAS E INICIALIZACIÓN ---
+
+        const buhoResponses = [
+            "El misterio de la noche guarda secretos que solo la paciencia y el silencio revelan.",
+            "He contemplado este bosque por siglos, y tu pregunta demuestra una mente inquisitiva.",
+            "El conocimiento, tal como la luna, crece despacio antes de iluminar la oscuridad entera.",
+            "Bajo la penumbra del viejo roble, las respuestas se muestran a quienes saben escuchar.",
+            "La verdadera sabiduría consiste en saber que siempre nos quedará algo nuevo por aprender.",
+            "Tus palabras resuenan en la noche como el viento suave. Hay mucho valor en tu curiosidad."
+        ];
+
+        const gatoResponses = [
+            "Miau... Estaba en medio de un sueño maravilloso. ¿Qué deseas de mí, simple humano?",
+            "Es un planteamiento interesante... ahora, por favor, retírate y déjame dormir mi decimoquinta siesta.",
+            "Si me traes un plato de salmón fresco, tal vez decida prestarte más atención.",
+            "Los gatos no revelamos nuestros grandes secretos tan fácilmente. Pregúntame luego.",
+            "Veo que me observas con profunda admiración. Es natural, soy una criatura perfectamente simétrica.",
+            "¿Un ratón? ¡Ah, no, solo eran tus palabras! Me agradas, pero valoro más mi tranquilidad."
+        ];
+
+        const perroResponses = [
+            "¡GUAU! ¡Hola! ¡Qué alegría infinita que me hables! ¡Vamos a jugar! ¿Me lanzas la pelota?",
+            "¡Qué día tan fantástico! ¡Eres mi humano favorito de todo el universo! ¡Guau guau!",
+            "Te escuché con muchísima atención, ¡pero justo me distraje persiguiendo una mariposa!",
+            "¡Guau! Si me das una galletita de premio, prometo darte la pata y sentarme de inmediato.",
+            "¡Estoy super listo para cualquier aventura a tu lado! ¡Mueve la cola conmigo y vamos a correr!",
+            "¡Eres el mejor! ¡Te daré un gran lengüetazo si te acercas!"
+        ];
+
+        // Colección de visores instanciados
+        const viewers = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Instanciar el Búho con cache-busting dinámico
+            viewers.push(new AnimalViewer({
+                name: 'Buho',
+                modelPath: 'buho.glb?v=' + Date.now(),
+                canvasId: 'canvas-buho',
+                containerId: 'container-buho',
+                statusId: 'status-buho',
+                chatId: 'chat-buho',
+                inputId: 'input-buho',
+                sendId: 'send-buho',
+                loadingId: 'loading-buho',
+                colorTheme: 0x00f2fe,
+                responses: buhoResponses,
+                baseRotation: { x: 0, y: -1.45, z: 0 } // Rotación base unificada para mirar al frente
+            }));
+
+            // Instanciar el Gato con cache-busting dinámico y rotación horaria negativa
+            viewers.push(new AnimalViewer({
+                name: 'Gato',
+                modelPath: 'gato1.glb?v=' + Date.now(),
+                canvasId: 'canvas-gato',
+                containerId: 'container-gato',
+                statusId: 'status-gato',
+                chatId: 'chat-gato',
+                inputId: 'input-gato',
+                sendId: 'send-gato',
+                loadingId: 'loading-gato',
+                colorTheme: 0xec4899,
+                responses: gatoResponses,
+                baseRotation: { x: 0, y: -1.45, z: 0 } // Rotación base unificada para mirar al frente
+            }));
+
+            // Instanciar el Perro con cache-busting dinámico
+            viewers.push(new AnimalViewer({
+                name: 'Perro',
+                modelPath: 'perro.glb?v=' + Date.now(),
+                canvasId: 'canvas-perro',
+                containerId: 'container-perro',
+                statusId: 'status-perro',
+                chatId: 'chat-perro',
+                inputId: 'input-perro',
+                sendId: 'send-perro',
+                loadingId: 'loading-perro',
+                colorTheme: 0xf59e0b,
+                responses: perroResponses,
+                baseRotation: { x: 0, y: -1.45, z: 0 } // Rotación base unificada para mirar al frente
+            }));
+
+            // Bucle global de animación
+            const clock = new THREE.Clock();
+            
+            function animateLoop() {
+                requestAnimationFrame(animateLoop);
+                const deltaTime = clock.getDelta();
+                
+                // Actualizar cada visor
+                viewers.forEach(viewer => {
+                    viewer.update(deltaTime);
+                });
+            }
+            
+            animateLoop();
+        });
+
+        // Evento de cambio de tamaño de ventana responsivo
+        window.addEventListener('resize', () => {
+            viewers.forEach(viewer => {
+                viewer.resize();
+            });
+        });
+    </script>
+</body>
+</html>
